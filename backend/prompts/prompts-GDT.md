@@ -167,3 +167,8 @@ Additional questions:
 > A candidate can have multiple applications (one per position), each with its own interview stage. How should the endpoint identify which application to update?
 
     Require positionId
+
+
+# Prompt 5
+
+document both endpoints in a markdown file, properly located based on project structure
