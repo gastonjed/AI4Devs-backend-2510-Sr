@@ -125,33 +125,45 @@ I received the full prompt, but I won't use it at once, only step by step to red
 
 # Prompt 3
 
-Your task is to implement the following API endpoint in the current backend system.
+    Your task is to implement the following API endpoint in the current backend system.
 
-## `GET /positions/:id/candidates`
+    ## `GET /positions/:id/candidates`
 
-Retrieve all candidates currently in process for a given position ID. You must return the following data per candidate:
+    Retrieve all candidates currently in process for a given position ID. You must return the following data per candidate:
 
-- Full name (from the `candidate` table)
-- `current_interview_step` (from the `application` table) — indicates the current interview stage of the candidate.
-- The **average interview score** for that candidate — calculated from all `interview` records associated with the candidate.
+    - Full name (from the `candidate` table)
+    - `current_interview_step` (from the `application` table) — indicates the current interview stage of the candidate.
+    - The **average interview score** for that candidate — calculated from all `interview` records associated with the candidate.
 
-### EXPECTED OUTPUT
+    ### EXPECTED OUTPUT
 
-1. Propose the API handler implementation for the endpoint, including:
-- Input validation
-- Access to and querying from the correct domain models
-- Business logic
-- Return shape of the response
-- Error handling considerations
+    1. Propose the API handler implementation for the endpoint, including:
+    - Input validation
+    - Access to and querying from the correct domain models
+    - Business logic
+    - Return shape of the response
+    - Error handling considerations
 
-2. Use appropriate abstractions based on the project's DDD structure (aggregates, repositories, services, etc.).
+    2. Use appropriate abstractions based on the project's DDD structure (aggregates, repositories, services, etc.).
 
-3. Show code suggestions in `ts` or `js` using a Node.js + Prisma stack.
+    3. Show code suggestions in `ts` or `js` using a Node.js + Prisma stack.
 
-4. If key domain details are missing, ask clarifying questions before proceeding.
+    4. If key domain details are missing, ask clarifying questions before proceeding.
 
-5. If there are multiple ways to implement the logic (e.g. via DB joins, domain services, etc.), outline an **ABC plan** with trade-offs.
+    5. If there are multiple ways to implement the logic (e.g. via DB joins, domain services, etc.), outline an **ABC plan** with trade-offs.
 
-Implement the endpoint based on the principles mentioned above (SOLID, DRY, DDD).
+    Implement the endpoint based on the principles mentioned above (SOLID, DRY, DDD).
 
 # Prompt 4
+
+    Implement an additional and new endpoint using the same principles and instructions as well as the already existing implementations
+
+    `PUT /candidates/:id/stage`
+
+    This endpoint updates the current interview stage of a specific candidate. It should allow modifying the stage value in the appropriate model representing the interview process status.
+
+Additional questions:
+
+> A candidate can have multiple applications (one per position), each with its own interview stage. How should the endpoint identify which application to update?
+
+    Require positionId

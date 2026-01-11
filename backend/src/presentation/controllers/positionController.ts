@@ -12,7 +12,7 @@ export const getPositionCandidates = async (req: Request, res: Response) => {
         const candidates = await getCandidatesForPosition(id);
         res.json(candidates);
     } catch (error) {
-        if (error instanceof PositionNotFoundError) {
+        if (error instanceof Error && error.name === 'PositionNotFoundError') {
             return res.status(404).json({ error: error.message });
         }
 

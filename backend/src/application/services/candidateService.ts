@@ -1,8 +1,33 @@
 import { Candidate } from '../../domain/models/Candidate';
+import { Application } from '../../domain/models/Application';
 import { validateCandidateData } from '../validator';
 import { Education } from '../../domain/models/Education';
 import { WorkExperience } from '../../domain/models/WorkExperience';
 import { Resume } from '../../domain/models/Resume';
+
+export class CandidateNotFoundError extends Error {
+    constructor(candidateId: number) {
+        super(`Candidate with id ${candidateId} not found`);
+        this.name = 'CandidateNotFoundError';
+        Object.setPrototypeOf(this, CandidateNotFoundError.prototype);
+    }
+}
+
+export class ApplicationNotFoundError extends Error {
+    constructor(candidateId: number, positionId: number) {
+        super(`Application not found for candidate ${candidateId} and position ${positionId}`);
+        this.name = 'ApplicationNotFoundError';
+        Object.setPrototypeOf(this, ApplicationNotFoundError.prototype);
+    }
+}
+
+export class InvalidInterviewStepError extends Error {
+    constructor(interviewStepId: number) {
+        super(`Interview step ${interviewStepId} is not valid for this application's interview flow`);
+        this.name = 'InvalidInterviewStepError';
+        Object.setPrototypeOf(this, InvalidInterviewStepError.prototype);
+    }
+}
 
 export const addCandidate = async (candidateData: any) => {
     try {
@@ -62,4 +87,55 @@ export const findCandidateById = async (id: number): Promise<Candidate | null> =
         console.error('Error al buscar el candidato:', error);
         throw new Error('Error al recuperar el candidato');
     }
+};
+
+export interface UpdateStageResult {
+    applicationId: number;
+    candidateId: number;
+    positionId: number;
+    previousInterviewStep: number;
+    currentInterviewStep: number;
+}
+
+export const updateCandidateStage = async (
+    candidateId: number,
+    positionId: number,
+    newInterviewStepId: number
+): Promise<UpdateStageResult> => {
+    // Verify candidate exists
+    const candidate = await Candidate.findOne(candidateId);
+    if (!candidate) {
+        throw new CandidateNotFoundError(candidateId);
+    }
+
+    // Find the application for this candidate and position
+    const application = await Application.findByCandidateAndPosition(candidateId, positionId);
+    if (!application || !application.id) {
+        throw new ApplicationNotFoundError(candidateId, positionId);
+    }
+
+    // Validate that the interview step belongs to the position's interview flow
+    const isValidStep = await Application.isValidInterviewStepForApplication(
+        application.id,
+        newInterviewStepId
+    );
+    if (!isValidStep) {
+        throw new InvalidInterviewStepError(newInterviewStepId);
+    }
+
+    const previousStep = application.currentInterviewStep;
+
+    // Update the interview step
+    const updatedApplication = await Application.updateInterviewStep(
+        application.id,
+        newInterviewStepId
+    );
+
+    return {
+        applicationId: updatedApplication.id!,
+        candidateId: candidateId,
+        positionId: positionId,
+        previousInterviewStep: previousStep,
+        currentInterviewStep: newInterviewStepId,
+    };
 };

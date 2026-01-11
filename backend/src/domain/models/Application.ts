@@ -50,4 +50,57 @@ export class Application {
         if (!data) return null;
         return new Application(data);
     }
+
+    static async findByCandidateAndPosition(
+        candidateId: number,
+        positionId: number
+    ): Promise<Application | null> {
+        const data = await prisma.application.findFirst({
+            where: {
+                candidateId: candidateId,
+                positionId: positionId,
+            },
+        });
+        if (!data) return null;
+        return new Application(data);
+    }
+
+    static async updateInterviewStep(
+        applicationId: number,
+        newInterviewStepId: number
+    ): Promise<Application> {
+        const data = await prisma.application.update({
+            where: { id: applicationId },
+            data: { currentInterviewStep: newInterviewStepId },
+        });
+        return new Application(data);
+    }
+
+    static async isValidInterviewStepForApplication(
+        applicationId: number,
+        interviewStepId: number
+    ): Promise<boolean> {
+        const application = await prisma.application.findUnique({
+            where: { id: applicationId },
+            include: {
+                position: {
+                    include: {
+                        interviewFlow: {
+                            include: {
+                                interviewSteps: true,
+                            },
+                        },
+                    },
+                },
+            },
+        });
+
+        if (!application) return false;
+
+        const validStepIds = application.position.interviewFlow.interviewSteps.map(
+            (step) => step.id
+        );
+
+        return validStepIds.includes(interviewStepId);
+    }
 }
