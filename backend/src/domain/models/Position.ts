@@ -83,5 +83,60 @@ export class Position {
         if (!data) return null;
         return new Position(data);
     }
+
+    static async exists(id: number): Promise<boolean> {
+        const count = await prisma.position.count({
+            where: { id: id },
+        });
+        return count > 0;
+    }
+
+    static async findCandidatesInProcess(positionId: number): Promise<PositionCandidate[]> {
+        const applications = await prisma.application.findMany({
+            where: { positionId: positionId },
+            include: {
+                candidate: {
+                    select: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                    },
+                },
+                interviewStep: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+                interviews: {
+                    select: {
+                        score: true,
+                    },
+                },
+            },
+        });
+
+        return applications.map((application) => {
+            const scores = application.interviews
+                .map((i) => i.score)
+                .filter((score): score is number => score !== null);
+
+            const averageScore = scores.length > 0
+                ? scores.reduce((sum, score) => sum + score, 0) / scores.length
+                : null;
+
+            return {
+                fullName: `${application.candidate.firstName} ${application.candidate.lastName}`,
+                currentInterviewStep: application.interviewStep.name,
+                averageScore: averageScore,
+            };
+        });
+    }
+}
+
+export interface PositionCandidate {
+    fullName: string;
+    currentInterviewStep: string;
+    averageScore: number | null;
 }
 
