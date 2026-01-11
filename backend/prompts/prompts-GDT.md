@@ -172,3 +172,11 @@ Additional questions:
 # Prompt 5
 
 document both endpoints in a markdown file, properly located based on project structure
+
+# Prompt 6
+
+give me a short PR description (markdown format to copy and paste) for this branch to implement both endpoints mentioning:
+- design and coding principles (DDD, SOLID, DRY)
+- endpoint short summary
+- documentation
+- manual testing (unit test to be implemented at a later stage if required)
